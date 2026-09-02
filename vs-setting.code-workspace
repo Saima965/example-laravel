@@ -1,0 +1,33 @@
+{
+    "recommendations": {
+        "extensions": [
+            "PHP Intelephense",
+            "PHP Debug",
+            "Format HTML in PHP",
+            "PHP IntelliSense",
+            "phpfmt - PHP formatter",
+            "Material Theme Icons — Free"
+        ]
+    },
+    "settings": {
+        "editor.insertSpaces": false,
+        "editor.renderWhitespace": "all",
+        "phpfmt.passes": [
+            "SpaceAroundParentheses",
+            "SmartLnAfterCurlyOpen",
+            "AlignDoubleArrow",
+            "AlignEquals",
+            "ShortArray",
+        ],
+        "phpfmt.psr2": true,
+        "[php]": {
+            "editor.defaultFormatter": "kokororin.vscode-phpfmt",
+            "editor.formatOnSave": true
+        },
+        "phpfmt.php_bin": "php",
+        "editor.formatOnPaste": true,
+        "intelephense.environment.phpVersion": "8.1.0",
+        "editor.bracketPairColorization.enabled": true,
+        "workbench.iconTheme": "vira-icons-teal",
+    }
+}
