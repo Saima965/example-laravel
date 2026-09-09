@@ -10,12 +10,14 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $organizationCount = Organization::count();
-        $userCount         = User::count();
+        $organizationCount = Organization::where('status', 'approved')->count();
+        $pendingCount = Organization::where('status', 'pending')->count();
+        $userCount = User::count();
 
-        return view( 'system-admin.dashboard', compact(
+        return view('system-admin.dashboard', compact(
             'organizationCount',
+            'pendingCount',
             'userCount'
-        ) );
+        ));
     }
 }

@@ -39,6 +39,30 @@
 						:active="request()->routeIs('system-admin.users.*')">
 						{{ __('Users') }}
 					</x-nav-link>
+
+					<x-nav-link :href="route('system-admin.organizations.index')"
+						:active="request()->routeIs('system-admin.organizations.*')">
+						{{ __('Organizations') }}
+					</x-nav-link>
+
+					<x-nav-link :href="route('system-admin.organization-requests.index')"
+						:active="request()->routeIs('system-admin.organization-requests.*')">
+						{{ __('Organization Requests') }}
+					</x-nav-link>
+
+					<form method="GET" action="{{ route('system-admin.organization-context.select') }}" class="flex items-center">
+						<label for="organization-context" class="sr-only">Organization context</label>
+						<select id="organization-context" name="organization_id" onchange="this.form.submit()"
+							class="border-gray-300 rounded-md text-sm focus:border-indigo-500 focus:ring-indigo-500">
+							<option value="all" {{ $organizationContext === 'all' ? 'selected' : '' }}>All organizations</option>
+							<option value="unassigned" {{ $organizationContext === 'unassigned' ? 'selected' : '' }}>Users without organization</option>
+							@foreach ($organizations as $organization)
+								<option value="{{ $organization->id }}" {{ (string) $organizationContext === (string) $organization->id ? 'selected' : '' }}>
+									{{ $organization->name }}
+								</option>
+							@endforeach
+						</select>
+					</form>
 					@else
 					<x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
 						{{ __('Dashboard') }}
@@ -153,6 +177,30 @@
 				:active="request()->routeIs('system-admin.users.*')">
 				{{ __('Users') }}
 			</x-responsive-nav-link>
+
+			<x-responsive-nav-link :href="route('system-admin.organizations.index')"
+				:active="request()->routeIs('system-admin.organizations.*')">
+				{{ __('Organizations') }}
+			</x-responsive-nav-link>
+
+			<x-responsive-nav-link :href="route('system-admin.organization-requests.index')"
+				:active="request()->routeIs('system-admin.organization-requests.*')">
+				{{ __('Organization Requests') }}
+			</x-responsive-nav-link>
+
+			<form method="GET" action="{{ route('system-admin.organization-context.select') }}" class="px-4 py-2">
+				<label for="mobile-organization-context" class="block text-sm font-medium text-gray-700">Organization context</label>
+				<select id="mobile-organization-context" name="organization_id" onchange="this.form.submit()"
+					class="mt-1 block w-full border-gray-300 rounded-md text-sm focus:border-indigo-500 focus:ring-indigo-500">
+					<option value="all" {{ $organizationContext === 'all' ? 'selected' : '' }}>All organizations</option>
+					<option value="unassigned" {{ $organizationContext === 'unassigned' ? 'selected' : '' }}>Users without organization</option>
+					@foreach ($organizations as $organization)
+						<option value="{{ $organization->id }}" {{ (string) $organizationContext === (string) $organization->id ? 'selected' : '' }}>
+							{{ $organization->name }}
+						</option>
+					@endforeach
+				</select>
+			</form>
 
 			@else
 
