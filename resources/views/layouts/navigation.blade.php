@@ -71,6 +71,10 @@
 
 					<!-- Create Event -->
 					@can('create events')
+					<x-nav-link :href="route('events.index')" :active="request()->routeIs('events.index', 'events.edit')">
+						{{ __('Events') }}
+					</x-nav-link>
+
 					<x-nav-link :href="route('events.create')" :active="request()->routeIs('events.create')">
 						{{ __('Create Event') }}
 					</x-nav-link>
@@ -212,6 +216,10 @@
 
 			<!-- Create Event -->
 			@can('create events')
+
+			<x-responsive-nav-link :href="route('events.index')" :active="request()->routeIs('events.index', 'events.edit')">
+				{{ __('Events') }}
+			</x-responsive-nav-link>
 
 			<x-responsive-nav-link :href="route('events.create')" :active="request()->routeIs('events.create')">
 				{{ __('Create Event') }}

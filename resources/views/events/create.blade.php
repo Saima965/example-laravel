@@ -21,6 +21,19 @@
 
 					@csrf
 
+					@if (Auth::user()->hasRole('system_admin'))
+						<div class="mb-4">
+							<label for="organization_id" class="block font-medium text-sm text-gray-700">Organization</label>
+							<select id="organization_id" name="organization_id" class="block mt-1 w-full border-gray-300 rounded-md" required>
+								<option value="">Select approved organization</option>
+								@foreach ($organizations as $organization)
+									<option value="{{ $organization->id }}" {{ (string) old('organization_id', is_numeric($organizationContext) ? $organizationContext : '') === (string) $organization->id ? 'selected' : '' }}>{{ $organization->name }}</option>
+								@endforeach
+							</select>
+							@error('organization_id')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
+						</div>
+					@endif
+
 					<!-- Event Title -->
 					<div class="mb-4">
 						<label for="title" class="block font-medium text-sm text-gray-700">

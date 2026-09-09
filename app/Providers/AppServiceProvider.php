@@ -22,15 +22,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer( 'layouts.navigation', function ( $view ): void {
-            $organizations       = collect();
-            $organizationContext = session( 'system_admin.organization_context', 'all' );
+        View::composer('layouts.navigation', function ($view): void {
+            $organizations = collect();
+            $organizationContext = session('system_admin.organization_context', 'all');
 
-            if ( Auth::check() && request()->routeIs( 'system-admin.*' ) ) {
-                $organizations = Organization::where( 'status', 'approved' )->orderBy( 'name' )->get();
+            if (Auth::check() && (request()->routeIs('system-admin.*') || request()->routeIs('events.*'))) {
+                $organizations = Organization::where('status', 'approved')->orderBy('name')->get();
             }
 
-            $view->with( compact( 'organizations', 'organizationContext' ) );
-        } );
+            $view->with(compact('organizations', 'organizationContext'));
+        });
     }
 }
