@@ -34,12 +34,27 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
 
     Route::get('/events', [EventController::class, 'index'])
+        ->middleware('permission:view events')
         ->name('events.index');
 
     Route::get('/events/create', [EventController::class, 'create'])
+        ->middleware('permission:create events')
         ->name('events.create');
 
+    Route::get('/events/{event}', [EventController::class, 'show'])
+        ->middleware('permission:view events')
+        ->name('events.show');
+
+    Route::get('/events/{event}/registrants', [EventController::class, 'registrants'])
+        ->middleware('permission:view event registrants')
+        ->name('events.registrants');
+
+    Route::post('/events/{event}/register', [EventController::class, 'register'])
+        ->middleware('permission:register for events')
+        ->name('events.register');
+
     Route::post('/events', [EventController::class, 'store'])
+        ->middleware('permission:create events')
         ->name('events.store');
 
     Route::get('/events/{event}/edit', [EventController::class, 'edit'])

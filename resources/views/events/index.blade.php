@@ -2,9 +2,11 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Events</h2>
+            @can('create events')
             <a href="{{ route('events.create') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-500">
                 Create Event
             </a>
+            @endcan
         </div>
     </x-slot>
 
@@ -22,27 +24,54 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Title</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Organization</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                @can('register for events')
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Registration</th>
+                                @endcan
+                                @canany(['edit events', 'delete events'])
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                @endcanany
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             @forelse ($events as $event)
                                 <tr>
-                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $event->title }}</td>
+                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                                        <a href="{{ route('events.show', $event) }}" class="text-indigo-600 hover:text-indigo-500">
+                                            {{ $event->title }}
+                                        </a>
+                                    </td>
                                     <td class="px-6 py-4 text-sm text-gray-500">{{ $event->organization?->name ?? 'No organization' }}</td>
-                                    <td class="px-6 py-4 text-sm text-gray-500">{{ $event->event_date }} at {{ $event->event_time }}</td>
-                                    <td class="px-6 py-4 text-sm text-gray-500">{{ $event->status }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">{{ $event->event_date }} at {{ $event->event_start_time ?? $event->event_time }} - {{ $event->event_end_time ?? $event->event_time }}</td>
+                                    @can('register for events')
+                                    <td class="px-6 py-4 text-sm text-gray-500">
+                                        @if (in_array($event->id, $registeredEventIds, true))
+                                            <span class="font-medium text-green-700">Registered</span>
+                                        @else
+                                            <form method="POST" action="{{ route('events.register', $event) }}">
+                                                @csrf
+                                                <button type="submit" class="px-3 py-1 bg-indigo-600 text-white rounded-md text-xs hover:bg-indigo-500">
+                                                    Register
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </td>
+                                    @endcan
+                                    @canany(['edit events', 'delete events'])
                                     <td class="px-6 py-4 text-sm text-gray-500">
                                         <div class="flex flex-wrap gap-2">
+                                            @can('edit events')
                                             <a href="{{ route('events.edit', $event) }}" class="px-3 py-1 bg-indigo-600 text-white rounded-md text-xs hover:bg-indigo-500">Edit</a>
+                                            @endcan
+                                            @can('delete events')
                                             <form method="POST" action="{{ route('events.destroy', $event) }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded-md text-xs hover:bg-red-500">Delete</button>
                                             </form>
+                                            @endcan
                                         </div>
                                     </td>
+                                    @endcanany
                                 </tr>
                             @empty
                                 <tr><td colspan="5" class="px-6 py-4 text-sm text-gray-500">No events found.</td></tr>

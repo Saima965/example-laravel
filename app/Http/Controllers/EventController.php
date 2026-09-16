@@ -6,7 +6,11 @@ use App\Models\Event;
 use App\Models\Organization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -30,8 +34,31 @@ class EventController extends Controller
             )
             ->latest()
             ->get();
+        $registeredEventIds = $user->registeredEvents()->pluck('events.id')->all();
 
-        return view('events.index', compact('events'));
+        return view('events.index', compact('events', 'registeredEventIds'));
+    }
+
+    public function show(Event $event): View
+    {
+        $event->load(['organization', 'organizer', 'activities']);
+        $isRegistered = $event->registrants()->whereKey(Auth::id())->exists();
+
+        return view('events.show', compact('event', 'isRegistered'));
+    }
+
+    public function registrants(Event $event): View
+    {
+        $event->load(['organization', 'registrants' => fn ($query) => $query->orderBy('name')]);
+
+        return view('events.registrants', compact('event'));
+    }
+
+    public function register(Event $event): RedirectResponse
+    {
+        $event->registrants()->syncWithoutDetaching([Auth::id()]);
+
+        return back()->with('success', 'You are registered for this event.');
     }
 
     public function create(): View
@@ -47,11 +74,15 @@ class EventController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateEvent($request);
+        $validated['activities'] = $this->storeActivityAttachments($request, $validated['activities'] ?? []);
         $validated['organization_id'] = $this->resolveOrganizationId($request);
         $validated['user_id'] = Auth::id();
         $validated['status'] = 'pending';
 
-        Event::create($validated);
+        DB::transaction(function () use ($validated): void {
+            $event = Event::create($validated);
+            $event->activities()->createMany($validated['activities'] ?? []);
+        });
 
         return redirect()
             ->route('events.index')
@@ -61,6 +92,7 @@ class EventController extends Controller
     public function edit(Event $event): View
     {
         $this->ensureCanManage($event);
+        $event->load('activities');
 
         return view('events.edit', compact('event'));
     }
@@ -68,8 +100,15 @@ class EventController extends Controller
     public function update(Request $request, Event $event): RedirectResponse
     {
         $this->ensureCanManage($event);
+        $validated = $this->validateEvent($request);
+        $existingAttachments = $event->activities()->pluck('attachment_path')->values()->all();
+        $validated['activities'] = $this->storeActivityAttachments($request, $validated['activities'] ?? [], $existingAttachments);
 
-        $event->update($this->validateEvent($request));
+        DB::transaction(function () use ($event, $validated): void {
+            $event->update($validated);
+            $event->activities()->delete();
+            $event->activities()->createMany($validated['activities'] ?? []);
+        });
 
         return redirect()->route('events.index')->with('success', 'Event updated successfully.');
     }
@@ -85,14 +124,78 @@ class EventController extends Controller
 
     private function validateEvent(Request $request): array
     {
-        return $request->validate([
+        $validator = Validator::make($request->all(), [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'location' => ['required', 'string', 'max:255'],
             'event_date' => ['required', 'date'],
-            'event_time' => ['required'],
+            'event_start_time' => ['required', 'date_format:H:i'],
+            'event_end_time' => ['required', 'date_format:H:i', 'after:event_start_time'],
             'capacity' => ['nullable', 'integer', 'min:1'],
+            'activities' => ['nullable', 'array'],
+            'activities.*.title' => ['required', 'string', 'max:255'],
+            'activities.*.description' => ['nullable', 'string'],
+            'activities.*.attachment' => ['nullable', 'file', 'max:10240'],
+            'activities.*.start_time' => ['required', 'date_format:H:i'],
+            'activities.*.end_time' => ['required', 'date_format:H:i'],
         ]);
+
+        $validator->after(function ($validator) use ($request): void {
+            $start = $request->input('event_start_time');
+            $end = $request->input('event_end_time');
+            $activities = $request->input('activities', []);
+
+            if (! $start || ! $end) {
+                return;
+            }
+
+            foreach ($activities as $index => $activity) {
+                if ($index === 0 && ($activity['start_time'] ?? null) !== $start) {
+                    $validator->errors()->add(
+                        "activities.$index.start_time",
+                        'The first activity must start at the event start time.'
+                    );
+                }
+
+                if (($activity['start_time'] ?? '') < $start || ($activity['end_time'] ?? '') > $end) {
+                    $validator->errors()->add(
+                        "activities.$index.end_time",
+                        'Activities must stay within the event start and end time.'
+                    );
+                }
+
+                if (($activity['end_time'] ?? '') <= ($activity['start_time'] ?? '')) {
+                    $validator->errors()->add(
+                        "activities.$index.end_time",
+                        'The activity end time must be after its start time.'
+                    );
+                }
+            }
+        });
+
+        return $validator->validate();
+    }
+
+    private function storeActivityAttachments(Request $request, array $activities, array $existingAttachments = []): array
+    {
+        foreach ($activities as $index => $activity) {
+            $attachment = $request->file("activities.$index.attachment");
+
+            if ($attachment instanceof UploadedFile && $attachment->isValid() && $attachment->getRealPath()) {
+                $activity['attachment_path'] = $attachment->store('activity-attachments', 'public');
+            } elseif (isset($existingAttachments[$index])) {
+                $activity['attachment_path'] = $existingAttachments[$index];
+            } elseif ($attachment instanceof UploadedFile && $attachment->getError() !== UPLOAD_ERR_NO_FILE) {
+                throw ValidationException::withMessages([
+                    "activities.$index.attachment" => 'The attachment could not be uploaded (PHP error '.$attachment->getError().'). Please restart Laragon and try again.',
+                ]);
+            }
+
+            unset($activity['attachment']);
+            $activities[$index] = $activity;
+        }
+
+        return $activities;
     }
 
     private function resolveOrganizationId(Request $request): int

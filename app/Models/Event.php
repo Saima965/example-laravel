@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Event extends Model
 {
@@ -15,17 +17,29 @@ class Event extends Model
         'location',
         'event_date',
         'event_time',
+        'event_start_time',
+        'event_end_time',
         'capacity',
         'status',
     ];
 
     public function organization(): BelongsTo
     {
-        return $this->belongsTo( Organization::class );
+        return $this->belongsTo(Organization::class);
     }
 
     public function organizer(): BelongsTo
     {
-        return $this->belongsTo( User::class, 'user_id' );
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function registrants(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'event_registrations')->withTimestamps();
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class)->orderBy('start_time');
     }
 }
