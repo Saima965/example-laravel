@@ -11,9 +11,11 @@ class Event extends Model
 {
     protected $fillable = [
         'organization_id',
+        'category_id',
         'user_id',
         'title',
         'description',
+        'cover_image_path',
         'location',
         'event_date',
         'event_time',
@@ -25,21 +27,26 @@ class Event extends Model
 
     public function organization(): BelongsTo
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo( Organization::class );
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo( Category::class );
     }
 
     public function organizer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo( User::class, 'user_id' );
     }
 
     public function registrants(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'event_registrations')->withTimestamps();
+        return $this->belongsToMany( User::class, 'event_registrations' )->withTimestamps();
     }
 
     public function activities(): HasMany
     {
-        return $this->hasMany(Activity::class)->orderBy('start_time');
+        return $this->hasMany( Activity::class )->orderBy( 'start_time' );
     }
 }

@@ -81,6 +81,9 @@
 					<x-nav-link :href="route('events.create')" :active="request()->routeIs('events.create')">
 						{{ __('Create Event') }}
 					</x-nav-link>
+					<x-nav-link :href="route('events.drafts')" :active="request()->routeIs('events.drafts')">
+						{{ __('Drafts') }}
+					</x-nav-link>
 					@endcan
 
 				</div>
@@ -93,20 +96,15 @@
 
 					<x-slot name="trigger">
 						<button
-							class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+							class="inline-flex items-center gap-2 px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+
+							<svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none"
+								viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+									d="M15.75 6.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0" />
+							</svg>
 
 							<div>{{ Auth::user()->name }}</div>
-
-							<div class="ms-1">
-								<svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
-									viewBox="0 0 20 20">
-
-									<path fill-rule="evenodd"
-										d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 010-1.414z"
-										clip-rule="evenodd" />
-
-								</svg>
-							</div>
 
 						</button>
 					</x-slot>
@@ -228,6 +226,9 @@
 			@can('create events')
 			<x-responsive-nav-link :href="route('events.create')" :active="request()->routeIs('events.create')">
 				{{ __('Create Event') }}
+			</x-responsive-nav-link>
+			<x-responsive-nav-link :href="route('events.drafts')" :active="request()->routeIs('events.drafts')">
+				{{ __('Drafts') }}
 			</x-responsive-nav-link>
 
 			@endcan

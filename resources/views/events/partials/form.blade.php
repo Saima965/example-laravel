@@ -14,9 +14,23 @@ $activityRows = isset($event) && $event->activities->isNotEmpty()
 }
 $eventStartTime = $normalizeTime(old('event_start_time', $event->event_start_time ?? $event->event_time ?? ''));
 $eventEndTime = $normalizeTime(old('event_end_time', $event->event_end_time ?? ''));
+$categories = \App\Models\Category::orderBy('name')->get();
 @endphp
 
 <div id="event-form" class="space-y-4">
+	<div>
+		<label for="category_id" class="block font-medium text-sm text-gray-700">Category</label>
+		<div class="mt-1 flex gap-2">
+			<select id="category_id" name="category_id" class="block w-full border-gray-400 bg-white rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+				<option value="">Select a category</option>
+				@foreach ($categories as $category)
+					<option value="{{ $category->id }}" {{ (string) old('category_id', $event->category_id ?? '') === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+				@endforeach
+			</select>
+			<button type="button" data-open-category-modal class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">New</button>
+		</div>
+		@error('category_id')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
+	</div>
 	<div>
 		<label for="title" class="block font-medium text-sm text-gray-700">Event Title</label>
 		<input id="title" type="text" name="title" value="{{ old('title', $event->title ?? '') }}"
@@ -29,6 +43,18 @@ $eventEndTime = $normalizeTime(old('event_end_time', $event->event_end_time ?? '
 		<textarea id="description" name="description" rows="4"
 			class="block mt-1 w-full border-gray-400 bg-white rounded-none shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('description', $event->description ?? '') }}</textarea>
 		@error('description')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
+	</div>
+	<div>
+		<label for="cover_image" class="block font-medium text-sm text-gray-700">Cover Image</label>
+		<input id="cover_image" type="file" name="cover_image" accept="image/*"
+			class="block mt-1 w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100">
+		@if (!empty($event?->cover_image_path))
+			<div class="mt-2">
+				<img src="{{ asset('storage/' . $event->cover_image_path) }}" alt="Current cover image" class="h-32 w-full object-cover rounded-md border border-gray-200">
+				<p class="mt-1 text-xs text-gray-500">Current cover image</p>
+			</div>
+		@endif
+		@error('cover_image')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
 	</div>
 	<div>
 		<label for="location" class="block font-medium text-sm text-gray-700">Location</label>
@@ -133,8 +159,36 @@ $eventEndTime = $normalizeTime(old('event_end_time', $event->event_end_time ?? '
 	<div class="flex items-center gap-3">
 		<a href="{{ route('events.index') }}"
 			class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
-		<button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md">{{ $submitLabel }}</button>
+		<button type="submit" name="save_action" value="draft"
+			class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Save as Draft</button>
+		<button type="submit" name="save_action" value="publish"
+			class="px-4 py-2 bg-blue-600 text-white rounded-md">{{ $submitLabel }}</button>
 	</div>
+</div>
+
+<div id="category-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div class="flex items-center justify-between gap-4">
+            <h3 class="text-lg font-semibold text-gray-900">Add category</h3>
+            <button type="button" data-close-category-modal class="text-sm text-gray-500 hover:text-gray-700">Close</button>
+        </div>
+
+        <form method="POST" action="{{ route('categories.store') }}" class="mt-4 space-y-4">
+            @csrf
+            <div>
+                <label for="category-name" class="block text-sm font-medium text-gray-700">Category name</label>
+                <input id="category-name" type="text" name="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+            </div>
+            <div>
+                <label for="category-slug" class="block text-sm font-medium text-gray-700">Slug (optional)</label>
+                <input id="category-slug" type="text" name="slug" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="technology">
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" data-close-category-modal class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">Create</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script>
@@ -144,7 +198,24 @@ document.addEventListener('DOMContentLoaded', () => {
 		addButton = document.getElementById('add-activity'),
 		error = document.getElementById('activity-form-error'),
 		eventStart = document.getElementById('event_start_time'),
-		eventEnd = document.getElementById('event_end_time');
+		eventEnd = document.getElementById('event_end_time'),
+		categoryModal = document.getElementById('category-modal');
+
+	document.querySelectorAll('[data-open-category-modal]').forEach((button) => {
+		button.addEventListener('click', () => categoryModal.classList.remove('hidden'));
+	});
+
+	document.querySelectorAll('[data-close-category-modal]').forEach((button) => {
+		button.addEventListener('click', () => categoryModal.classList.add('hidden'));
+	});
+
+	if (categoryModal) {
+		categoryModal.addEventListener('click', (event) => {
+			if (event.target === categoryModal) {
+				categoryModal.classList.add('hidden');
+			}
+		});
+	}
 	const rows = () => [...activities.querySelectorAll('[data-activity-row]')];
 	const showError = (message) => {
 		error.textContent = message;
@@ -234,9 +305,62 @@ document.addEventListener('DOMContentLoaded', () => {
 		updateRows();
 	});
 	[eventStart, eventEnd].forEach((input) => input.addEventListener('input', updateRows));
-	form.closest('form').addEventListener('submit', (event) => {
+	const saveButtons = document.querySelectorAll('button[name="save_action"]');
+	saveButtons.forEach((button) => {
+		button.addEventListener('click', () => {
+			form.closest('form').dataset.saveAction = button.value;
+		});
+	});
+	const formElement = form.closest('form');
+	const draftStorageKey = `event-form-draft:${window.location.pathname}`;
+	const serializeForm = () => {
+		const payload = {};
+		formElement.querySelectorAll('input, textarea, select').forEach((field) => {
+			if (!field.name || field.disabled || field.type === 'file') {
+				return;
+			}
+			if (field.type === 'checkbox' || field.type === 'radio') {
+				payload[field.name] = field.checked ? '1' : '0';
+				return;
+			}
+			payload[field.name] = field.value;
+		});
+		return payload;
+	};
+	const restoreDraft = () => {
+		try {
+			const saved = JSON.parse(localStorage.getItem(draftStorageKey) || '{}');
+			if (!Object.keys(saved).length) {
+				return;
+			}
+			Object.entries(saved).forEach(([name, value]) => {
+				const field = formElement.querySelector(`[name="${CSS.escape(name)}"]`);
+				if (!field || field.type === 'file') {
+					return;
+				}
+				if (field.type === 'checkbox' || field.type === 'radio') {
+					field.checked = value === '1';
+					return;
+				}
+				field.value = value;
+			});
+		} catch (error) {
+			localStorage.removeItem(draftStorageKey);
+		}
+	};
+	const persistDraft = () => {
+		localStorage.setItem(draftStorageKey, JSON.stringify(serializeForm()));
+	};
+	formElement.addEventListener('input', persistDraft);
+	formElement.addEventListener('change', persistDraft);
+	formElement.addEventListener('submit', (event) => {
+		if (formElement.dataset.saveAction === 'draft') {
+			formElement.querySelectorAll('[required]').forEach((field) => field.removeAttribute('required'));
+		}
+		localStorage.removeItem(draftStorageKey);
 		if (!validateTimes()) event.preventDefault();
 	});
+	restoreDraft();
 	updateRows();
 });
 </script>

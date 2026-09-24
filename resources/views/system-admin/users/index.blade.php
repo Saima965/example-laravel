@@ -32,11 +32,10 @@
                                     <col class="w-[5%]">
                                     <col class="w-[12%]">
                                     <col class="w-[17%]">
-                                    <col class="w-[12%]">
+                                    <col class="w-[18%]">
                                     <col class="w-[13%]">
                                     <col class="w-[15%]">
                                     <col class="w-[16%]">
-                                    <col class="w-[10%]">
                                 </colgroup>
                                 <thead class="bg-gray-50">
                                     <tr>
@@ -46,7 +45,6 @@
                                         <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Organization</th>
                                         <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
                                         <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assign Role</th>
-                                        <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assign Organization</th>
                                         <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
                                     </tr>
                                 </thead>
@@ -75,23 +73,6 @@
                                                         @foreach ($roles as $role)
                                                             <option value="{{ $role->name }}" {{ $user->hasRole($role->name) ? 'selected' : '' }}>
                                                                 {{ $role->name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                    <button type="submit" class="w-full px-3 py-1 bg-indigo-600 text-white rounded-md text-xs hover:bg-indigo-500">
-                                                        Update
-                                                    </button>
-                                                </form>
-                                            </td>
-                                            <td class="px-2 py-4 text-sm text-gray-500">
-                                                <form method="POST" action="{{ route('system-admin.users.organization.update', $user) }}" class="flex flex-col items-stretch gap-2">
-                                                    @csrf
-                                                    @method('PUT')
-                                                    <select name="organization_id" class="w-full min-w-0 rounded-md border-gray-300 text-sm">
-                                                        <option value="">No organization</option>
-                                                        @foreach ($organizations as $organization)
-                                                            <option value="{{ $organization->id }}" {{ $user->organization_id === $organization->id ? 'selected' : '' }}>
-                                                                {{ $organization->name }}
                                                             </option>
                                                         @endforeach
                                                     </select>

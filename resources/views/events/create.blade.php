@@ -16,7 +16,7 @@
 				</div>
 				@endif
 
-				<form method="POST" action="{{ route('events.store') }}" enctype="multipart/form-data">
+				<form method="POST" action="{{ route('events.store') }}" enctype="multipart/form-data" novalidate>
 					@csrf
 					@if (Auth::user()->hasRole('system_admin'))
 						<div class="mb-4">

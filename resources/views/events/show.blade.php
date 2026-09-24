@@ -11,7 +11,16 @@
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                @php
+                    $formatTime = fn ($time) => $time ? \Carbon\Carbon::parse($time)->format('g:i:s a') : '';
+                @endphp
                 <div class="space-y-6">
+                    @if ($event->cover_image_path)
+                        <div class="overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                            <img src="{{ asset('storage/' . $event->cover_image_path) }}" alt="{{ $event->title }} cover image" class="h-72 w-full object-cover">
+                        </div>
+                    @endif
+
                     <div>
                         <h1 class="text-2xl font-semibold text-gray-900">{{ $event->title }}</h1>
                         @if (session('success'))
@@ -52,7 +61,7 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">Event Time</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $event->event_start_time ?? $event->event_time }} - {{ $event->event_end_time ?? $event->event_time }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $formatTime($event->event_start_time ?? $event->event_time) }} - {{ $formatTime($event->event_end_time ?? $event->event_time) }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">Location</dt>
@@ -76,7 +85,7 @@
                                 @foreach ($event->activities as $activity)
                                     <div class="border-l-2 border-indigo-200 pl-3">
                                         <dt class="text-sm font-medium text-gray-900">{{ $activity->title }}</dt>
-                                        <dd class="text-xs text-gray-500">{{ $activity->start_time }} - {{ $activity->end_time }}</dd>
+                                        <dd class="text-xs text-gray-500">{{ $formatTime($activity->start_time) }} - {{ $formatTime($activity->end_time) }}</dd>
                                         @if ($activity->description)
                                             <dd class="mt-1 whitespace-pre-line text-sm text-gray-700">{{ $activity->description }}</dd>
                                         @endif

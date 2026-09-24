@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\SystemAdmin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,10 +21,9 @@ class UserController extends Controller
             ? $query->where( 'organization_id', $organizationContext )
             : $query
         )->get();
-        $roles         = Role::orderBy( 'name' )->get();
-        $organizations = Organization::where( 'status', 'approved' )->orderBy( 'name' )->get();
+        $roles = Role::orderBy( 'name' )->get();
 
-        return view( 'system-admin.users.index', compact( 'users', 'roles', 'organizations', 'organizationContext' ) );
+        return view( 'system-admin.users.index', compact( 'users', 'roles', 'organizationContext' ) );
     }
 
     public function updateRoles( Request $request, User $user ): RedirectResponse
@@ -40,18 +38,5 @@ class UserController extends Controller
         $user->syncRoles( $roles );
 
         return redirect()->route( 'system-admin.users.index' )->with( 'success', 'User roles updated successfully.' );
-    }
-
-    public function updateOrganization( Request $request, User $user ): RedirectResponse
-    {
-        $validated = $request->validate( [
-            'organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
-        ] );
-
-        $user->update( [
-            'organization_id' => $validated['organization_id'] ?? null,
-        ] );
-
-        return redirect()->route( 'system-admin.users.index' )->with( 'success', 'User organization updated successfully.' );
     }
 }
