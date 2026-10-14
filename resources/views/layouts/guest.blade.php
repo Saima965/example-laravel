@@ -13,6 +13,8 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-slate-800 antialiased">
+        @include('layouts.public-navigation')
+
         <div class="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.5),_transparent_35%),linear-gradient(180deg,#3ab0ff_0%,#1d9ef5_46%,#0e82d8_100%)] px-4 py-10 sm:px-6 lg:px-8">
             <div class="mx-auto flex w-full max-w-[1100px] overflow-hidden rounded-[1.8rem] bg-white/95 shadow-[0_30px_80px_-24px_rgba(13,79,149,0.45)] ring-1 ring-white/40">
                 <aside class="hidden w-[46%] flex-col justify-center bg-[linear-gradient(180deg,#0d7fe8_0%,#0d73d8_42%,#0b5ec8_100%)] px-8 py-10 text-white lg:flex">

@@ -64,9 +64,15 @@
                             @forelse ($events as $event)
                                 <tr>
                                     <td class="px-6 py-4 text-sm font-medium text-gray-900">
-                                        <a href="{{ route('events.show', $event) }}" class="text-indigo-600 hover:text-indigo-500">
-                                            {{ $event->title }}
-                                        </a>
+                                        @if (request()->routeIs('events.drafts'))
+                                            <a href="{{ route('events.edit', $event) }}" class="text-indigo-600 hover:text-indigo-500">
+                                                {{ $event->title }}
+                                            </a>
+                                        @else
+                                            <a href="{{ route('events.show', $event) }}" class="text-indigo-600 hover:text-indigo-500">
+                                                {{ $event->title }}
+                                            </a>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500">{{ $event->organization?->name ?? 'No organization' }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-500">{{ $event->event_date }} at {{ $formatTime($event->event_start_time ?? $event->event_time) }} - {{ $formatTime($event->event_end_time ?? $event->event_time) }}</td>

@@ -2,7 +2,7 @@
 $normalizeTime = static fn ($time): string => $time ? substr((string) $time, 0, 5) : '';
 $activityRows = old('activities');
 if ($activityRows === null) {
-$activityRows = isset($event) && $event->activities->isNotEmpty()
+$activityRows = isset($event)
 ? $event->activities->map(fn ($activity) => [
 'title' => $activity->title,
 'description' => $activity->description,
@@ -262,14 +262,14 @@ document.addEventListener('DOMContentLoaded', () => {
 				eventStart.value;
 		});
 		const lastEnd = list.at(-1)?.querySelector('.activity-end')?.value;
-		addButton.disabled = Boolean(eventEnd.value && lastEnd === eventEnd.value);
+		addButton.disabled = Boolean(eventEnd.value && (lastEnd === eventEnd.value || (!list.length && eventStart.value >= eventEnd.value)));
 		addButton.classList.toggle('opacity-50', addButton.disabled);
 		validateTimes();
 	};
 	addButton.addEventListener('click', () => {
 		const list = rows(),
-			previousEnd = list.at(-1).querySelector('.activity-end').value;
-		if (eventEnd.value && previousEnd >= eventEnd.value) {
+			previousEnd = list.length ? list.at(-1).querySelector('.activity-end').value : eventStart.value;
+		if (eventEnd.value && previousEnd && previousEnd >= eventEnd.value) {
 			showError('No more activities can be added after the event end time.');
 			return;
 		}

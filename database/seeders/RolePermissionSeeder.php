@@ -20,6 +20,7 @@ class RolePermissionSeeder extends Seeder
             'edit events',
             'delete events',
             'manage users',
+            'create users',
             'manage organization',
             'manage roles',
             'manage permissions',
@@ -29,51 +30,52 @@ class RolePermissionSeeder extends Seeder
             'reject organizations',
         ];
 
-        foreach ( $permissions as $permission ) {
-            Permission::firstOrCreate( [
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate([
                 'name' => $permission,
-            ] );
+            ]);
         }
 
-        $attendee = Role::firstOrCreate( [
+        $attendee = Role::firstOrCreate([
             'name' => 'attendee',
-        ] );
+        ]);
 
-        $systemAdmin = Role::firstOrCreate( [
+        $systemAdmin = Role::firstOrCreate([
             'name' => 'system_admin',
-        ] );
+        ]);
 
-        $organizationSuperAdmin = Role::firstOrCreate( [
+        $organizationSuperAdmin = Role::firstOrCreate([
             'name' => 'organization_super_admin',
-        ] );
+        ]);
 
-        $systemAdmin->syncPermissions( Permission::all() );
+        $systemAdmin->syncPermissions(Permission::all());
 
-        $organizationSuperAdmin->syncPermissions( [
+        $organizationSuperAdmin->syncPermissions([
             'view events',
             'view event registrants',
             'create events',
             'edit events',
             'delete events',
             'manage users',
+            'create users',
             'manage organization',
             'manage roles',
             'manage permissions',
-        ] );
+        ]);
 
-        $attendee->syncPermissions( [
+        $attendee->syncPermissions([
             'view events',
             'register for events',
-        ] );
+        ]);
 
-        $admin = User::firstOrCreate( [
+        $admin = User::firstOrCreate([
             'email' => 'admin@example.com',
         ], [
-            'name'              => 'System Admin',
-            'password'          => Hash::make( 'password' ),
+            'name' => 'System Admin',
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
-        ] );
+        ]);
 
-        $admin->syncRoles( ['system_admin'] );
+        $admin->syncRoles(['system_admin']);
     }
 }

@@ -23,6 +23,13 @@
                         <span class="text-sm text-gray-500">Total Users: {{ $users->count() }}</span>
                     </div>
 
+                    @can('create users')
+                        <a href="{{ route('system-admin.users.create') }}"
+                            class="mb-6 inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
+                            Create User
+                        </a>
+                    @endcan
+
                     @if ($users->isEmpty())
                         <p class="text-gray-500">No users found.</p>
                     @else

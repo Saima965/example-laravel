@@ -1,3 +1,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.event-carousel-track {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.event-carousel-track::-webkit-scrollbar {
+	display: none;
+}
